@@ -1,6 +1,6 @@
 # Hướng dẫn Shooting Script 3D & Motion Graphics điện ảnh
 
-Dùng tài liệu này để tự viết shotlist hoặc làm chuẩn đầu vào cho AI. Đây là từ vựng tham khảo, không phải checklist phải dùng đủ. Mỗi shot nên trả lời: khán giả cần thấy gì, từ góc nhìn nào, các vật thể thay đổi ra sao, và camera/ánh sáng/chất liệu giúp hiểu hoặc cảm nhận điều gì?
+Dùng tài liệu này để tự viết shotlist hoặc làm chuẩn đầu vào cho AI. Đây là từ vựng tham khảo, không phải checklist phải dùng đủ. Mỗi shot nên trả lời: khán giả cần thấy gì, từ góc nhìn nào, các vật thể thay đổi ra sao, và camera/ánh sáng/chất liệu giúp hiểu hoặc cảm nhận điều gì? Để chuyển voiceover thành hình ảnh cụ thể và áp dụng bố cục, ống kính, ánh sáng/bóng theo mục đích, xem thêm [`cinematic-scene-writing-playbook.md`](./cinematic-scene-writing-playbook.md).
 
 ## 1. Cỡ cảnh và khoảng cách
 
