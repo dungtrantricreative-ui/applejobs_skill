@@ -1,0 +1,31 @@
+{
+  "project": "Motion 2D có chủ đích",
+  "concept": "Chuyển động có nhiệm vụ dẫn mắt và làm rõ thứ tự thông tin.",
+  "genre": "Editorial explainer, giấy in và ghi chú hiện trường",
+  "visualMetaphor": "Một đường kẻ đỏ nối câu hỏi với bằng chứng.",
+  "colorIntent": "Giấy ngà tạo nền đọc lâu; mực than giữ nội dung; đỏ gạch đánh dấu điểm hành động; xanh olive chỉ phân cấp thứ hai.",
+  "palette": [
+    { "name": "Paper", "hex": "#F2EEE5", "role": "background" },
+    { "name": "Ink", "hex": "#24231F", "role": "primary text" },
+    { "name": "Vermilion", "hex": "#C94B35", "role": "primary accent" },
+    { "name": "Olive", "hex": "#697A5B", "role": "secondary accent" },
+    { "name": "Rule", "hex": "#D2CBBE", "role": "divider" }
+  ],
+  "textPairs": [
+    { "foreground": "#24231F", "background": "#F2EEE5", "size": "normal", "label": "body and headline" },
+    { "foreground": "#596847", "background": "#F2EEE5", "size": "normal", "label": "small labels" }
+  ],
+  "typography": {
+    "headline": "Georgia Bold, large editorial display",
+    "body": "Arial / system sans, regular and medium",
+    "utility": "Arial / system sans, uppercase labels"
+  },
+  "motionIntent": "Spring settles headline groups; a single red line connects related content; bars reveal hierarchy from primary to note. No motion is included only for decoration.",
+  "avoidUnlessJustified": ["default purple-neon gradient", "glow on every edge", "floating glass panels", "looped orbit or zoom on every scene"],
+  "beats": [
+    { "startSeconds": 0, "durationSeconds": 2.4, "visualChange": "Headline settles, then a vermilion rule reveals.", "purpose": "State the central idea and mark its consequence." },
+    { "startSeconds": 2.4, "durationSeconds": 3.3, "visualChange": "One line draws toward a point; related statement follows.", "purpose": "Direct attention from a question to its evidence." },
+    { "startSeconds": 5.7, "durationSeconds": 2.8, "visualChange": "Three bars reveal in order with decreasing emphasis.", "purpose": "Show a reading hierarchy without inventing numerical data." },
+    { "startSeconds": 8.5, "durationSeconds": 3.5, "visualChange": "Three labeled stages arrive sequentially.", "purpose": "Summarize the design sequence and close the thought." }
+  ]
+}

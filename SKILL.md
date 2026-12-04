@@ -14,36 +14,40 @@ Determine the visual mode from the user's prompt (or ask if ambiguous):
 - **`2d-motion` / `infographic`**: Kinetic typography, Vox-style explainers, SVG path tracing, animated charts, UI/code demos, 2.5D parallax -> follow `references/2d-motion-patterns.md` and `references/2d-motion-script-guide.md`.
 - **`mixed`**: 3D hero scenes combined with 2D kinetic typography, animated charts, or UI callouts.
 
+Use the local source examples under `examples/` as starting code, not as external links to fetch. Copy/adapt the source into the user's project and keep all required project code/assets local unless the user explicitly approves an external asset source. Do not copy the example's visual style as a universal preset.
+
 ## Step 0: Pre-Flight Script Quality Gate (Mandatory)
 
 Before writing storyboard JSON or video code, evaluate the user's visual description / shooting script against the matching guide (`references/cinematic-script-guide.md` for 3D, or `references/2d-motion-script-guide.md` for 2D/Motion Graphics):
-1. **Check Pacing (3-Second Rule):** Does the script provide visual changes every `<= 3.0s`, or does it leave long 15–40s static/orbiting blocks?
+1. **Check Pacing:** Treat roughly 3 seconds as a diagnostic prompt, not a cut/animation quota. Are long static/orbiting sections intentionally composed and still serving the story, or do they lose attention without adding information? Do not reject a deliberate hold, one-shot or slow reveal just because it exceeds a fixed duration.
 2. **Check Medium Fit:**
    - For **3D**: Does it rely on live-action human facial acting (e.g., "raises eyebrow", "smirks") instead of 3D objects, camera grammar, lighting, and visual metaphors?
    - For **2D / Motion Graphics**: Does it dump static paragraphs on screen without staging ("one focal idea per beat"), stagger offsets, spring/easing physics, highlighter sweeps, or data/icon metaphors?
 3. **Check Visual Specs:** Does it specify framing/layout, motion/easing, color palette, lighting/contrast, and transitions?
+4. **Create an Art-Direction Card:** State the visual thesis, genre/material language, palette with reasons, typography roles, a brief-specific motif, motion language and clichés to avoid unless justified. For an open brief, propose 2–3 genuinely distinct directions instead of defaulting to purple/neon gradients, glow, floating glass UI or a familiar “tech” preset. See `references/design-quality-guide.md`.
+5. **For 3D, audit scene and camera choreography:** Explain the role of object groups and how they interact over time. Use more objects where they add mechanism, setting, scale or cause/effect; never impose an arbitrary object count. Assign a reason to each camera move. Do not use a continuous orbit as a substitute for shot design. Read `references/3d-scene-choreography.md`.
 
 **If the user's visual description is weak, overly static, or poorly suited to 2D/3D motion:**
 - **Tell the user candidly and directly** why the script will produce a boring or flat video.
-- **Share the relevant rules from `references/cinematic-script-guide.md` or `references/2d-motion-script-guide.md`** along with **concrete rewrite proposals** (`<= 3.0s` micro-beats, visual metaphors, easing/staging, match cuts).
+- **Share the relevant rules from `references/cinematic-script-guide.md` or `references/2d-motion-script-guide.md`** along with **concrete rewrite proposals** (story-led beats, visual metaphors, easing/staging, match cuts), without forcing a fixed beat length.
 - **Ask the user to revise or approve the proposed shotlist** before proceeding to code generation (unless they explicitly instruct you to proceed immediately with your best judgment).
 
 ## Core Retention & Pacing Rules
 
-1. **3-Second Visual Change Rule:** Never hold a static frame, unchanged 2D slide, or continuous unmotivated 3D orbit for more than **3.0 seconds**. Every `<= 3.0s` window must trigger at least one purposeful visual change (shot-size cut, layout shift, 3D exploded view, SVG draw/highlight sweep, geometric match cut, lighting shift, or staggered 1–4 word kinetic callout).
-2. **Audio Sync & Clean Frame (No Default Subtitles):**
+1. **Meaningful Progression:** Check for purposeful visual development roughly every **3.0 seconds** when the story needs it. This is a pacing diagnostic, not a mandate to cut, zoom, orbit or animate something at fixed intervals; deliberate holds and one-shot scenes are valid.
+2. **Audio Sync & Clean Frame (No Dialogue-Subtitle Layer):**
    - Use `srt_to_cues.py` to extract `cues.json` as the **beat-sync timeline** for motion and cuts.
-   - Keep on-screen subtitles **OFF by default** (`showCaptions: false`) when voiceover audio is present, unless the user explicitly asks to burn subtitles into the video.
+   - Never turn source SRT/voiceover dialogue into an on-screen subtitle layer by default. Treat SRT as timing/reference input only; add burned-in dialogue captions only when the user explicitly requests them. Designed titles, short labels, diagrams and kinetic callouts are separate visual elements, not transcript subtitles.
    - Render at **24 fps or 30 fps** with exact frame-index timing (`t = frameIndex / fps`). Avoid `ffmpeg concat -c:v copy` across low-FPS segments; render continuously or re-encode cleanly to prevent audio/video drift.
 
 ## Steps
 
 1. Run **Step 0 (Pre-Flight Script Quality Gate)** on the user's brief/script.
 2. If an SRT file is provided, parse it with `python3 scripts/srt_to_cues.py <subtitles.srt> cues.json` to extract exact cue timestamps and total video duration.
-3. Plan the storyboard as JSON matching `references/scene-plan.schema.json`, breaking scenes into micro-shots (`<= 3.5s` each, or with explicit `beats` every `<= 3.0s`) aligned to `cues.json`, keeping each plan within `durationSeconds` (max 120s per plan; split into linked sub-compositions if longer).
+3. Plan the storyboard as JSON matching `references/scene-plan.schema.json`, aligning meaningful visual beats to `cues.json`. Choose shot and hold durations from the content; the roughly 3-second pacing diagnostic is not a mandatory cut/animation interval. Keep each plan within `durationSeconds` (max 120s per plan; split into linked sub-compositions if longer).
 4. Validate the storyboard before writing code by running `python3 scripts/validate_plan.py <plan.json>`.
 5. If voiceover audio is provided, place it in `assets/` and wire `<audio src="./assets/..." data-start="0" data-duration="...">` inside the HyperFrames root composition.
-6. Build deterministic visuals using `references/high-craft-threejs-patterns.md` (for 3D) and/or `references/2d-motion-patterns.md` (for 2D/Infographics).
+6. Build deterministic visuals using `references/high-craft-threejs-patterns.md` and `references/3d-scene-choreography.md` (for 3D), and/or `references/2d-motion-patterns.md` and `references/design-quality-guide.md` (for 2D/Infographics). Start from source in `examples/` and adapt it directly; do not make the user fetch an external starter.
 7. Implement a single pure `poseAt(timeSeconds)` function wired to `hf-seek` that computes every 3D transform, 2D spring/easing curve, SVG `stroke-dashoffset`, chart value, and kinetic callout directly from `timeSeconds`.
 8. Verify JavaScript syntax (`node --check`), check that all DOM selectors exist in `index.html`, and run `npx hyperframes check` plus `npx hyperframes snapshot` when Node, FFmpeg, and internet access are available (otherwise render via offline Chromium at 24–30fps or package the complete project as a `.zip` archive).
 
@@ -52,3 +56,5 @@ Before writing storyboard JSON or video code, evaluate the user's visual descrip
 - Never use `requestAnimationFrame`, `Date.now()`, `performance.now()`, `Math.random()`, or CSS `transition` / `@keyframes` timers inside a HyperFrames composition, because random-access frame seeking will break determinism.
 - Always preload or procedurally generate all textures, fonts, and audio metadata before resolving `window.__hf.buildReady`.
 - Keep `renderer.setPixelRatio(1)` and exact canvas dimensions (`1920x1080` or `1280x720`) so frame capture matches the composition container.
+- **Share the relevant rules from `references/cinematic-script-guide.md` or `references/2d-motion-script-guide.md`** along with **concrete rewrite proposals** (story-led beats, visual metaphors, easing/staging, match cuts); do not force a fixed beat length.
+6. **Keep the frame clean:** Treat the frame as the artwork, not a player or portfolio page. Do not add creator branding/watermarks, decorative title cards, chapter/shot numbers, page marks, progress bars, scrubbers or other interface chrome unless the brief explicitly needs them. Begin with the scene itself; retain only text that carries story or information.

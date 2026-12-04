@@ -1,8 +1,10 @@
 # AppleJobs — Deterministic 3D & 2D Motion Graphics Video Skill
 
-Skill biến **kịch bản, file thu âm (voiceover) và phụ đề SRT** thành video **3D (Three.js)** hoặc **2D Motion Graphics / Kinetic Typography / Infographic (HTML + SVG + Canvas 2D)** chạy tất định trên **HyperFrames**, đồng bộ từng khung hình.
+Skill biến **kịch bản, file thu âm (voiceover) và tệp SRT dùng làm mốc thời gian** thành video **3D (Three.js)** hoặc **2D Motion Graphics / Kinetic Typography / Infographic (HTML + SVG + Canvas 2D)** chạy tất định trên **HyperFrames**, đồng bộ từng khung hình. Nội dung SRT không tự động được burn-in thành phụ đề.
 
-Điểm cốt lõi của skill là **Cổng Kiểm Duyệt Kịch Bản (Pre-Flight Script Quality Gate)**: nếu mô tả hình ảnh đầu vào quá tĩnh, thiếu góc máy (3D) hoặc thiếu bố cục/easing/nhịp chữ (2D), AI sẽ **nói thẳng**, chỉ ra chỗ yếu và đưa bộ quy tắc + đề xuất viết lại trước khi code.
+Điểm cốt lõi là **Cổng Kiểm Duyệt Kịch Bản và Art Direction**: kiểm tra nhịp, chất liệu, palette, cách dùng chữ, mục đích chuyển động, choreography 3D và quan hệ giữa các vật thể trước khi code. Không mặc định neon/tím cho 2D, cũng không mặc định vài vật thể với camera orbit cho 3D.
+
+**Mã nguồn ví dụ được lưu trực tiếp trong repo**, không chỉ là link ngoài: [`examples/2d-motion-source`](./examples/2d-motion-source) có project Canvas 2D tự chứa; [`examples/3d-scene-source`](./examples/3d-scene-source) có project Three.js nhiều lớp với camera path theo shot. Bộ quy chuẩn gồm [`references/design-quality-guide.md`](./references/design-quality-guide.md) và [`references/3d-scene-choreography.md`](./references/3d-scene-choreography.md).
 
 ---
 
@@ -17,38 +19,61 @@ applejobs/
 │   ├── 2d-motion-script-guide.md            # Bộ quy tắc viết kịch bản 2D Motion Graphics & Infographic
 │   ├── high-craft-threejs-patterns.md       # Mẫu kỹ thuật Three.js (PMREM, Exploded View, 3s beat)
 │   ├── 2d-motion-patterns.md                # Mẫu kỹ thuật 2D (Spring Physics, Stagger, SVG Draw, Charts)
-│   └── scene-plan.schema.json               # Schema JSON ép luật 3 giây (beats <= 3.0s)
+│   ├── design-quality-guide.md               # Art direction 2D và checklist tránh cliché AI
+│   ├── 3d-scene-choreography.md              # Dàn cảnh nhiều lớp, quan hệ vật thể và camera path 3D
+│   └── scene-plan.schema.json               # Schema storyboard mở rộng, không áp quota thời lượng shot
 └── scripts/
     ├── srt_to_cues.py                       # Tách SRT thành cues.json đồng bộ nhịp
-    └── validate_plan.py                     # Kiểm tra JSON storyboard & luật 3 giây
+    ├── validate_plan.py                     # Kiểm tra JSON storyboard & cảnh báo nhịp không bắt buộc
+    └── audit_motion_design.py               # Kiểm tra palette, tương phản, mục đích beat/camera
+
+examples/
+├── 2d-motion-source/                         # Canvas 2D, artwork-only preview và manifest art direction
+├── 3d-scene-source/                          # Three.js: nhiều cụm vật thể và 4 shot khác nhau
+└── scripts/render-example.mjs                # Render deterministic source thành MP4
 ```
+
+### Chạy source ví dụ
+
+Cần Node.js, Chromium và FFmpeg. Tại repo root:
+
+```bash
+npm --prefix examples install
+npm --prefix examples run preview -- 2d-motion-source --host 127.0.0.1
+npm --prefix examples run render -- --example=2d-motion-source --duration=12 --fps=30 --out=./examples/2d-motion-source/output.mp4
+```
+
+Đổi `--example=3d-scene-source` để xem/render mẫu Three.js. Preview chỉ hiển thị artwork, không có brand/chapter/title overlay, subtitle, scrubber hay thanh điều khiển. Mã demo không tải hình, font hoặc visual asset từ link ngoài; package chỉ chứa dependencies cần để chạy Three.js, preview và export frame.
 
 ---
 
-## Hai bộ quy chuẩn viết Mô Tả Hình Ảnh cho người dùng
+## Hướng dẫn viết mô tả hình ảnh cho người dùng
 
 ### 1. Nếu bạn làm video 3D (`3d` mode)
-Đọc hoặc gửi [`references/cinematic-script-guide.md`](./references/cinematic-script-guide.md) cho AI.
-- **Luật 3 giây:** Không giữ 1 góc máy hay xoay vòng đều quá `3,0s`.
-- **Quy đổi diễn xuất:** Không viết *"nhân vật nhướn mày / nhếch mép"*; hãy viết bằng góc máy (*Crash Zoom, Whip Pan, Low Angle*), tách lớp vật thể (*Exploded View*), tương phản tỷ lệ và ánh sáng (*Spotlight Isolation*).
+Đọc [`references/cinematic-script-guide.md`](./references/cinematic-script-guide.md), [`references/3d-scene-choreography.md`](./references/3d-scene-choreography.md) và [`references/high-craft-threejs-patterns.md`](./references/high-craft-threejs-patterns.md).
+- Xây dựng nhóm vật thể có vai trò và tương tác khi chúng giúp kể chuyện; không thêm mesh chỉ để đạt quota.
+- Đạo diễn camera để reveal, follow, compare hoặc reframe; không lấy orbit loop làm mặc định. Camera tĩnh vẫn có thể hợp lý.
+- Dùng mốc khoảng 3 giây để chẩn đoán nhịp khi phù hợp, không bắt buộc đổi shot hay animate theo chu kỳ.
+- Chọn phong cách theo chủ đề và chất liệu, không mặc định studio neon hoặc một preset điện ảnh chung.
 
 **Mẫu Prompt viết kịch bản 3D:**
-> *"Hãy đọc `references/cinematic-script-guide.md`. Dựa vào file lời thoại/SRT của tôi, hãy viết Shooting Script 3D chia từng micro-shot <= 3 giây, ghi rõ cỡ cảnh, góc máy, chuyển động camera, ống kính, bố cục 3 lớp, ánh sáng/bóng đổ và ẩn dụ vật thể 3D."*
+> *"Hãy đọc `references/cinematic-script-guide.md` và `references/3d-scene-choreography.md`. Dựa vào lời thoại/SRT, phát triển bố cục 3D theo các beat có ý nghĩa; mô tả cỡ cảnh, góc máy, chuyển động camera, ống kính, lớp không gian, vai trò/tương tác vật thể và ánh sáng. Chọn số lượng shot, vật thể và kiểu animation theo câu chuyện; giải thích mục đích, tránh mặc định orbit hoặc đổi shot theo chu kỳ cố định."*
 
 ---
 
 ### 2. Nếu bạn làm video 2D Motion Graphics / Kinetic Typography / Infographic (`2d-motion` / `infographic` mode)
 Đọc hoặc gửi [`references/2d-motion-script-guide.md`](./references/2d-motion-script-guide.md) cho AI.
-- **Một ý mỗi nhịp (Staging):** Không nhồi nhiều khối lên 1 khung hình cùng lúc; làm mờ/đẩy khối cũ trước khi đưa khối mới vào.
-- **Vật lý chuyển động (No Linear):** Dùng *Spring Physics*, *Ease In/Out*, *Anticipation* (-4px lấy đà), *Overshoot* (105% → 100%) và *Stagger* lệch 0,08–0,14s giữa các từ/thẻ.
-- **Kỹ thuật Vox & Apple Keynote:** Nhãn dạ quang quét trái → phải, zoom tài liệu + highlight, vẽ đường SVG (`stroke-dashoffset`), biểu đồ cột/tròn nhảy số, bảng màu kỷ luật `60–30–10`.
+- **Staging có phân cấp:** Giữ điểm chú ý rõ; chồng lớp hoặc chuyển tiếp theo quan hệ nội dung, không buộc phải làm mờ/đẩy hết khối cũ ở mỗi beat.
+- **Motion có nhiệm vụ:** Chọn easing, Spring, stagger, SVG path, chart hoặc parallax khi chúng giúp hiểu nội dung; không dùng chúng như bộ preset chung.
+- **Art direction riêng:** Nêu luận điểm hình ảnh, chất liệu, palette và lý do. Tím/neon/gradient không bị cấm nhưng không được chọn theo quán tính; quy tắc 60–30–10 chỉ là gợi ý.
 
 **Mẫu Prompt viết kịch bản 2D Motion Graphics:**
-> *"Hãy đọc `references/2d-motion-script-guide.md`. Dựa vào file lời thoại/SRT của tôi, hãy viết Shooting Script 2D Motion Graphics chia từng beat <= 3 giây, ghi rõ bố cục (Staging), bảng màu 60-30-10, hiệu ứng Spring/Anticipation, chữ động Kinetic (tối đa 1–4 từ), và hành động SVG/biểu đồ minh họa."*
+> *"Hãy đọc `references/2d-motion-script-guide.md` và `references/design-quality-guide.md`. Dựa vào lời thoại/SRT, hãy đề xuất 2 hướng Art Direction không mặc định neon/tím; nêu luận điểm hình ảnh, palette kèm lý do, phân cấp chữ và mục đích từng chuyển động. Viết shooting script theo beat phù hợp nhịp nội dung, giữ đủ thời gian đọc, không dùng hiệu ứng chỉ để trang trí."*
 
 ---
 
 ## Nguyên tắc chung (áp dụng cho cả 2D & 3D)
-1. **Luật 3 giây:** Mọi khung hình đều phải có biến đổi thị giác có chủ đích ít nhất sau mỗi `3,0 giây`.
-2. **Không hiện phụ đề dài mặc định:** Giữ `showCaptions: false`, dùng `cues.json` làm trục đồng bộ nhịp cắt cảnh và chỉ hiện **1–4 từ khóa Kinetic** đắt giá.
-3. **Đồng bộ khung hình tuyệt đối:** Render 24fps hoặc 30fps, không dùng `requestAnimationFrame`, `Math.random()`, hay CSS `transition` để đảm bảo tua ngẫu nhiên chuẩn từng frame.
+1. **Nhịp có ý nghĩa:** Kiểm tra sự phát triển thị giác trong các khoảng khoảng `3,0 giây` khi câu chuyện cần; không bắt buộc cut/zoom/animate đúng nhịp cố định, và hold có chủ đích vẫn hợp lệ.
+2. **Không tự động thêm phụ đề lời thoại:** Dùng SRT/`cues.json` để đồng bộ nhịp, không chép nguyên lời thoại thành subtitle overlay. Chữ tiêu đề, nhãn sơ đồ và callout ngắn là typography được thiết kế riêng; chỉ thêm phụ đề burn-in khi người dùng yêu cầu rõ.
+3. **Khung hình sạch:** Không tự thêm logo/watermark, title card trang trí, số chương/shot, nhãn trang, progress bar, scrubber hoặc giao diện player; chỉ giữ chữ/hình thật sự kể chuyện.
+4. **Đồng bộ khung hình tuyệt đối:** Render 24fps hoặc 30fps, không dùng `requestAnimationFrame`, `Math.random()`, hay CSS `transition` để đảm bảo tua ngẫu nhiên chuẩn từng frame.

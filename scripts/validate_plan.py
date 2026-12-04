@@ -1,9 +1,12 @@
+#!/usr/bin/env python3
+"""Validate storyboard structure and report pacing diagnostics without enforcing fixed shot lengths."""
 import json
 import re
 import sys
 
 file_path = sys.argv[1] if len(sys.argv) > 1 else "ai/example-plan.json"
 errors = []
+warnings = []
 
 try:
     with open(file_path, "r", encoding="utf-8") as f:
@@ -33,34 +36,50 @@ if not isinstance(shots, list) or not (1 <= len(shots) <= 180):
     errors.append("shots must contain 1 to 180 items")
 else:
     roles = {"title", "subtitle", "caption", "callout", "cta"}
-    moves = {"static", "push-in", "pull-out", "orbit-left", "orbit-right", "pan-left", "pan-right", "tilt", "crash-zoom", "whip-pan", "match-cut"}
     for idx, shot in enumerate(shots):
         label = f"shots[{idx}]"
+        if not isinstance(shot, dict):
+            errors.append(f"{label} must be an object")
+            continue
         if not isinstance(shot.get("id"), str) or not re.match(r"^[a-z0-9-]+$", shot["id"]):
             errors.append(f"{label}.id must use lowercase letters, digits, and hyphens")
         s_start = shot.get("startSeconds", -1)
         s_dur = shot.get("durationSeconds", 0)
-        if s_start < 0 or s_dur <= 0 or s_start + s_dur > dur + 1e-6:
+        if not (isinstance(s_start, (int, float)) and isinstance(s_dur, (int, float)) and s_start >= 0 and s_dur > 0 and s_start + s_dur <= dur + 1e-6):
             errors.append(f"{label} has an invalid start or duration")
-        # Enforce 3-second visual change rule: shots > 3.5s must define beats <= 3.5s apart
         beats = shot.get("beats", [])
-        if s_dur > 3.5:
-            if not isinstance(beats, list) or len(beats) == 0:
-                errors.append(f"{label} exceeds 3.5s ({s_dur}s) without micro-beats (violates 3-second rule)")
-            else:
-                prev = s_start
-                for b in beats:
-                    at = b.get("atSeconds", -1)
-                    if at - prev > 3.5 + 1e-6:
-                        errors.append(f"{label} has a gap > 3.5s before beat at {at}s")
-                    prev = at
-                if (s_start + s_dur) - prev > 3.5 + 1e-6:
-                    errors.append(f"{label} has a trailing gap > 3.5s after last beat")
+        if isinstance(s_dur, (int, float)) and s_dur > 3.5 and (not isinstance(beats, list) or len(beats) == 0):
+            warnings.append(f"{label} is a long shot/hold ({s_dur:g}s) without explicit beats; keep it if the duration is intentional")
+        elif isinstance(beats, list) and beats and isinstance(s_start, (int, float)) and isinstance(s_dur, (int, float)):
+            prev = s_start
+            for b_idx, beat in enumerate(beats):
+                if not isinstance(beat, dict):
+                    errors.append(f"{label}.beats[{b_idx}] must be an object")
+                    continue
+                at = beat.get("atSeconds", -1)
+                if not isinstance(at, (int, float)) or not isinstance(beat.get("action"), str) or not beat["action"].strip():
+                    errors.append(f"{label}.beats[{b_idx}] needs atSeconds and a non-empty action")
+                    continue
+                if at < s_start or at > s_start + s_dur:
+                    errors.append(f"{label}.beats[{b_idx}] must fall within its shot")
+                    continue
+                if at - prev > 3.5:
+                    warnings.append(f"{label} has a visual-development gap over 3.5s; decide whether the hold is intentional")
+                prev = at
+            if (s_start + s_dur) - prev > 3.5:
+                warnings.append(f"{label} has a trailing hold over 3.5s after its last beat; keep it if intentional")
         cam = shot.get("camera", {})
-        if cam.get("move") not in moves or not (0 <= cam.get("intensity", -1) <= 1):
-            errors.append(f"{label}.camera is invalid")
-        for o_idx, ov in enumerate(shot.get("overlays", [])):
+        if not isinstance(cam, dict) or not isinstance(cam.get("move"), str) or not cam["move"].strip() or not isinstance(cam.get("intensity"), (int, float)) or not 0 <= cam["intensity"] <= 1:
+            errors.append(f"{label}.camera needs a named move and intensity from 0 to 1")
+        overlays = shot.get("overlays", [])
+        if not isinstance(overlays, list):
+            errors.append(f"{label}.overlays must be a list")
+            continue
+        for o_idx, ov in enumerate(overlays):
             o_label = f"{label}.overlays[{o_idx}]"
+            if not isinstance(ov, dict):
+                errors.append(f"{o_label} must be an object")
+                continue
             if not isinstance(ov.get("text"), str) or len(ov["text"]) > 240:
                 errors.append(f"{o_label}.text is invalid")
             if ov.get("role") not in roles:
@@ -71,4 +90,6 @@ if errors:
         print(f"Invalid plan: {err}", file=sys.stderr)
     sys.exit(1)
 
+for warning in warnings:
+    print(f"Pacing note: {warning}")
 print(f"Plan OK: {file_path}")

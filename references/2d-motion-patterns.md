@@ -2,7 +2,7 @@
 
 ## 1. Deterministic Spring & Easing Curves (Zero `requestAnimationFrame`)
 
-Never move UI, text, or SVG elements linearly. Compute every transform purely from `timeSeconds` inside `poseAt(t)`:
+Choose linear, eased or spring motion according to the material, distance and story; no curve is universally correct. Whichever curve is chosen, compute the transform from absolute `timeSeconds` inside `poseAt(t)` so arbitrary frame seeking stays deterministic:
 
 ```js
 // Deterministic damped spring (0 -> 1) for crisp UI & Kinetic Typography
@@ -21,7 +21,7 @@ export function spring(t, startTime, { stiffness = 180, damping = 18 } = {}) {
 
 ## 2. Staggered Kinetic Typography (3–6 Frame Offset)
 
-Never pop an entire sentence or group onto screen on the same frame. Stagger words or lines by `0.08s–0.14s` (`2–4 frames` at 30fps) with a `104% -> 100%` overshoot or upward mask reveal:
+For phrases that benefit from a reading rhythm, stagger words or lines by a few frames. `0.08s–0.14s` at 30fps is one option, not a fixed requirement. Keep a whole phrase together when that better preserves meaning; add overshoot or a mask only when it supports the motion language:
 
 ```js
 function poseKineticWords(t, startTime, wordEls) {
@@ -61,4 +61,4 @@ counterEl.textContent = value.toLocaleString("vi-VN");
 
 ## 5. Staging & 2.5D Parallax
 
-Keep **one focal idea per beat**: dim (`opacity: 0.25`) or slide out old cards before introducing new ones, and apply subtle `3–5%` scale push-in across background/midground/foreground layers.
+Keep a clear focal hierarchy; one idea per beat is a useful starting point, not a ban on layered compositions. Dim, remove or retain earlier material according to whether it remains relevant. Add parallax only when depth helps explain the scene, not as an automatic background effect. See `design-quality-guide.md` for art-direction and anti-cliché checks.

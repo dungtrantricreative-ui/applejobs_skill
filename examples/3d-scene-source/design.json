@@ -1,0 +1,30 @@
+{
+  "project": "Cơ cấu đo thời gian — study shot",
+  "concept": "Cho thấy một chuyển động trung tâm được nhiều lớp cơ khí truyền và điều tiết.",
+  "genre": "Still-life cơ khí, editorial product study",
+  "visualMetaphor": "Một bộ truyền bánh răng như chuỗi lập luận: mỗi phần đẩy phần tiếp theo.",
+  "colorIntent": "Nền giấy và kim loại xỉn tạo cảm giác bàn làm việc; đồng và đỏ gạch phân vai các bộ phận; không dùng đèn neon để mã hóa mọi chi tiết.",
+  "palette": [
+    { "name": "Paper", "hex": "#EEE9DF", "role": "background" },
+    { "name": "Iron", "hex": "#282720", "role": "text and dark mechanism" },
+    { "name": "Brass", "hex": "#AD7845", "role": "mechanical structure" },
+    { "name": "Vermilion", "hex": "#B84432", "role": "key marker" }
+  ],
+  "textPairs": [
+    { "foreground": "#282720", "background": "#EEE9DF", "size": "normal", "label": "screen labels" }
+  ],
+  "motionIntent": "Bánh răng truyền lực; cụm mặt kính bung ra để lộ cấu tạo; camera đổi góc để người xem đọc từng quan hệ. Chuyển động trục có nhịp khác nhau để không biến tất cả thành vòng quay đồng nhất.",
+  "complexityPlan": {
+    "hero": ["đĩa đo", "trục kim", "cụm bánh răng"],
+    "causalProps": ["cầu giữ", "trục đỡ", "ốc giữ"],
+    "environment": ["thước thép", "loupe", "tờ ghi chú"],
+    "complexityReason": "Các nhóm biểu đạt cấu tạo, lắp ráp và cách người chế tác quan sát cơ chế; không phải quota vật thể."
+  },
+  "beats": [
+    { "startSeconds": 0, "durationSeconds": 2.6, "camera": "wide dolly settle", "cameraPurpose": "Thiết lập scale và cho thấy quan hệ giữa đĩa, bánh răng và công cụ." },
+    { "startSeconds": 2.6, "durationSeconds": 3.2, "camera": "macro push", "cameraPurpose": "Theo đường truyền lực giữa hai bánh răng." },
+    { "startSeconds": 5.8, "durationSeconds": 2.3, "camera": "top-down locked/reframe", "cameraPurpose": "Đọc cấu trúc khi lớp kính và trục đỡ bung ra." },
+    { "startSeconds": 8.1, "durationSeconds": 3.9, "camera": "side dolly settle", "cameraPurpose": "Nhìn độ sâu của các lớp và kết thúc khi bộ phận khớp lại." }
+  ],
+  "antiDefaults": ["không orbit liên tục", "không dùng studio neon mặc định", "không thêm prop nếu không có chức năng", "không yêu cầu số lượng mesh cố định"]
+}
