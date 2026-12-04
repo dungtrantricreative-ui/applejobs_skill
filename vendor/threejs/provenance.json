@@ -1,0 +1,19 @@
+{
+  "name": "Three.js",
+  "upstream": "https://github.com/mrdoob/three.js",
+  "gitTag": "r177",
+  "npmVersion": "0.177.0",
+  "license": "MIT",
+  "snapshotDate": "2026-12-04",
+  "selection": [
+    "build/three.core.js",
+    "build/three.module.js",
+    "examples/jsm/controls/OrbitControls.js",
+    "examples/jsm/controls/TransformControls.js",
+    "examples/jsm/environments/RoomEnvironment.js",
+    "examples/jsm/geometries/TextGeometry.js",
+    "examples/jsm/loaders/FontLoader.js",
+    "examples/jsm/loaders/GLTFLoader.js",
+    "examples/jsm/utils/BufferGeometryUtils.js"
+  ]
+}

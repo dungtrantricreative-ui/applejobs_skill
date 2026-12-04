@@ -14,7 +14,7 @@ Determine the visual mode from the user's prompt (or ask if ambiguous):
 - **`2d-motion` / `infographic`**: Kinetic typography, Vox-style explainers, SVG path tracing, animated charts, UI/code demos, 2.5D parallax -> follow `references/2d-motion-patterns.md` and `references/2d-motion-script-guide.md`.
 - **`mixed`**: 3D hero scenes combined with 2D kinetic typography, animated charts, or UI callouts.
 
-Use the local source examples under `examples/` as starting code, not as external links to fetch. Copy/adapt the source into the user's project and keep all required project code/assets local unless the user explicitly approves an external asset source. Do not copy the example's visual style as a universal preset.
+Use the local source examples under `examples/` as starting code, not as external links to fetch. When writing Three.js or HyperFrames code, inspect the pinned local vendor snapshot under `vendor/` first; it contains the browser Three.js runtime, selected addons, the HyperFrames runtime, and relevant source/docs for offline reference. Respect the exact subset and version recorded in each vendor README; do not assume omitted addons, CLI packages, or assets are present. Copy/adapt the source into the user's project and keep all required project code/assets local unless the user explicitly approves an external asset source. Do not copy the example's visual style as a universal preset.
 
 ## Step 0: Pre-Flight Script Quality Gate (Mandatory)
 
@@ -48,8 +48,8 @@ Before writing storyboard JSON or video code, evaluate the user's visual descrip
 4. Validate the storyboard before writing code by running `python3 scripts/validate_plan.py <plan.json>`.
 5. If voiceover audio is provided, place it in `assets/` and wire `<audio src="./assets/..." data-start="0" data-duration="...">` inside the HyperFrames root composition.
 6. Build deterministic visuals using `references/high-craft-threejs-patterns.md` and `references/3d-scene-choreography.md` (for 3D), and/or `references/2d-motion-patterns.md` and `references/design-quality-guide.md` (for 2D/Infographics). Start from source in `examples/` and adapt it directly; do not make the user fetch an external starter.
-7. Implement a single pure `poseAt(timeSeconds)` function wired to `hf-seek` that computes every 3D transform, 2D spring/easing curve, SVG `stroke-dashoffset`, chart value, and kinetic callout directly from `timeSeconds`.
-8. Verify JavaScript syntax (`node --check`), check that all DOM selectors exist in `index.html`, and run `npx hyperframes check` plus `npx hyperframes snapshot` when Node, FFmpeg, and internet access are available (otherwise render via offline Chromium at 24–30fps or package the complete project as a `.zip` archive).
+7. Implement a single pure `poseAt(timeSeconds)` function that computes every 3D transform, 2D spring/easing curve, SVG `stroke-dashoffset`, chart value, and kinetic callout directly from `timeSeconds`. Keep the local renderer hook `window.renderAt(timeSeconds)`; when using HyperFrames, bridge the official `hf-seek` event's `event.detail.time` to that same function. Do not call a remote library from the composition.
+8. Verify JavaScript syntax (`node --check`), check that all DOM selectors exist in `index.html`, then render with the local example runner where its dependencies are already installed. The vendored Three.js package needs no network download. Do not use `npx hyperframes` as an offline fallback: this repo includes the HyperFrames runtime and selected source/docs, not the full CLI/engine dependency tree. If the HyperFrames CLI is already installed, run its check/snapshot commands; otherwise use the local renderer at 24–30 fps or package the complete project as a `.zip` archive.
 
 ## Gotchas
 

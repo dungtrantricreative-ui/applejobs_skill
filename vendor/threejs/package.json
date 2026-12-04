@@ -1,0 +1,29 @@
+{
+  "name": "three",
+  "version": "0.177.0",
+  "description": "Curated local Three.js runtime snapshot for AppleJobs examples",
+  "type": "module",
+  "main": "./build/three.module.js",
+  "module": "./build/three.module.js",
+  "exports": {
+    ".": {
+      "import": "./build/three.module.js"
+    },
+    "./examples/jsm/*": "./examples/jsm/*",
+    "./addons/*": "./examples/jsm/*"
+  },
+  "files": [
+    "build/three.core.js",
+    "build/three.module.js",
+    "examples/jsm/controls/OrbitControls.js",
+    "examples/jsm/controls/TransformControls.js",
+    "examples/jsm/environments/RoomEnvironment.js",
+    "examples/jsm/geometries/TextGeometry.js",
+    "examples/jsm/loaders/FontLoader.js",
+    "examples/jsm/loaders/GLTFLoader.js",
+    "examples/jsm/utils/BufferGeometryUtils.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "license": "MIT"
+}

@@ -4,7 +4,7 @@ Skill biến **kịch bản, file thu âm (voiceover) và tệp SRT dùng làm m
 
 Điểm cốt lõi là **Cổng Kiểm Duyệt Kịch Bản và Art Direction**: chuyển lời thoại thành hành động nhìn thấy được, rồi chọn cỡ/góc máy, bố cục, ống kính, ánh sáng-bóng tối và nhịp theo ý nghĩa cảnh. Các quy tắc cinematic là công cụ lựa chọn, không phải công thức bắt buộc. Không mặc định neon/tím cho 2D, cũng không mặc định vài vật thể với camera orbit cho 3D.
 
-**Mã nguồn ví dụ được lưu trực tiếp trong repo**, không chỉ là link ngoài: [`examples/2d-motion-source`](./examples/2d-motion-source) có project Canvas 2D tự chứa; [`examples/3d-scene-source`](./examples/3d-scene-source) có project Three.js nhiều lớp với camera path theo shot. Bộ quy chuẩn gồm [`references/cinematic-scene-writing-playbook.md`](./references/cinematic-scene-writing-playbook.md), [`references/design-quality-guide.md`](./references/design-quality-guide.md) và [`references/3d-scene-choreography.md`](./references/3d-scene-choreography.md).
+**Mã nguồn ví dụ và thư viện nền đều có trong repo**, không chỉ là link ngoài: [`examples/2d-motion-source`](./examples/2d-motion-source) có project Canvas 2D; [`examples/3d-scene-source`](./examples/3d-scene-source) có scene Three.js nhiều lớp, tương thích `hf-seek`; [`vendor/threejs`](./vendor/threejs/README.md) chứa runtime Three.js 0.177.0 và nhóm addon được chọn; [`vendor/hyperframes`](./vendor/hyperframes/README.md) chứa runtime HyperFrames 0.10.11 cùng adapter/source và tài liệu liên quan. Xem [`vendor/README.md`](./vendor/README.md) để biết phạm vi offline và license.
 
 ---
 
@@ -23,6 +23,9 @@ applejobs/
 │   ├── design-quality-guide.md               # Art direction 2D và checklist tránh cliché AI
 │   ├── 3d-scene-choreography.md              # Dàn cảnh nhiều lớp, quan hệ vật thể và camera path 3D
 │   └── scene-plan.schema.json               # Schema storyboard mở rộng, không áp quota thời lượng shot
+├── vendor/
+│   ├── hyperframes/                           # Runtime + adapter seek/Three.js và docs chọn lọc
+│   └── threejs/                               # Runtime Three.js local + một số addon cần dùng
 └── scripts/
     ├── srt_to_cues.py                       # Tách SRT thành cues.json đồng bộ nhịp
     ├── validate_plan.py                     # Kiểm tra JSON storyboard & cảnh báo nhịp không bắt buộc
@@ -44,7 +47,7 @@ npm --prefix examples run preview -- 2d-motion-source --host 127.0.0.1
 npm --prefix examples run render -- --example=2d-motion-source --duration=12 --fps=30 --out=./examples/2d-motion-source/output.mp4
 ```
 
-Đổi `--example=3d-scene-source` để xem/render mẫu Three.js. Preview chỉ hiển thị artwork, không có brand/chapter/title overlay, subtitle, scrubber hay thanh điều khiển. Mã demo không tải hình, font hoặc visual asset từ link ngoài; package chỉ chứa dependencies cần để chạy Three.js, preview và export frame.
+Đổi `--example=3d-scene-source` để xem/render mẫu Three.js. Preview chỉ hiển thị artwork, không có brand/chapter/title overlay, subtitle, scrubber hay thanh điều khiển. `three` được cài từ `vendor/threejs` nên không cần tải thư viện này từ npm; tuy vậy Vite, Playwright, Chromium và FFmpeg vẫn phải được cài/sẵn cache trước nếu máy hoàn toàn offline. Runtime HyperFrames và adapter `hf-seek` có trong repo để tham khảo/tích hợp, nhưng CLI, Studio và toàn bộ engine/dependency của HyperFrames không nằm trong snapshot gọn này.
 
 ---
 

@@ -13,4 +13,8 @@ export function renderAt(seconds) {
 }
 
 window.renderAt = renderAt;
+window.addEventListener('hf-seek', (event) => {
+  const time = event.detail?.time;
+  if (Number.isFinite(time)) renderAt(time);
+});
 renderAt(0);

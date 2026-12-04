@@ -7,7 +7,7 @@
     "render": "node scripts/render-example.mjs"
   },
   "dependencies": {
-    "three": "0.177.0"
+    "three": "file:../vendor/threejs"
   },
   "devDependencies": {
     "playwright": "^1.65.2",

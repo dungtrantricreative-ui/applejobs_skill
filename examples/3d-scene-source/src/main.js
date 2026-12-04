@@ -233,5 +233,9 @@ function poseAt(timeSeconds) {
 }
 
 window.renderAt = poseAt;
+window.addEventListener('hf-seek', (event) => {
+  const time = event.detail?.time;
+  if (Number.isFinite(time)) poseAt(time);
+});
 window.__SCENE_READY = true;
 poseAt(0);

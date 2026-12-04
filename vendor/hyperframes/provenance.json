@@ -1,0 +1,10 @@
+{
+  "name": "HyperFrames",
+  "upstream": "https://github.com/heygen-com/hyperframes",
+  "runtimePackage": "@hyperframes/core",
+  "runtimeVersion": "0.10.11",
+  "runtimeSource": "https://registry.npmjs.org/@hyperframes/core/-/core-0.10.11.tgz",
+  "sourceSnapshotCommit": "306c1823a15781daf363b7b62467dffa1e5213cb",
+  "license": "Apache-2.0",
+  "snapshotDate": "2026-12-04"
+}
