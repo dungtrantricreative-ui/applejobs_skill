@@ -1,0 +1,19 @@
+{
+  "slug": "{{SLUG}}",
+  "mode": "{{MODE}}",
+  "status": "brief",
+  "created": "{{DATE}}",
+  "durationSeconds": {{DURATION}},
+  "fps": {{FPS}},
+  "width": {{WIDTH}},
+  "height": {{HEIGHT}},
+  "seed": {{SEED}},
+  "engine": "pending",
+  "engineVersion": "pending",
+  "audio": {
+    "voice": null,
+    "music": null,
+    "bpm": null
+  },
+  "deliverables": []
+}

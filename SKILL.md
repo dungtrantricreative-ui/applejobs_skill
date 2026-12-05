@@ -1,60 +1,84 @@
 ---
 name: applejobs
-description: Create deterministic, high-craft 3D, 2D motion-graphics, kinetic typography, and infographic videos in code using HyperFrames, Three.js, SVG, and HTML5 Canvas. Use when the user provides voiceover audio, SRT subtitles, or detailed scene descriptions to generate, architect, or upgrade code-based videos, 3D product reveals, 2D explainers, or JSON scene plans.
+description: Create deterministic, high-craft videos in code — Three.js/WebGL 3D, 2D motion graphics, kinetic typography, infographics, Manim math/science, Blender-authored 3D assets, and transcript/footage edits. Use when the user provides a brief, voiceover, SRT subtitles, reference video, data, or scene descriptions and wants a code-based video, a scene plan, project scaffolding, frame-anchored review, or an upgrade to an existing video project.
 allowed-tools: execute_bash write_to_file view_file
 ---
-# HyperFrames Video Director (3D + 2D Motion Graphics)
+# AppleJobs Video Director
 
-Build deterministic, high-retention, studio-grade **3D (Three.js)**, **2D Motion Graphics (SVG/HTML/Canvas2D)**, **Kinetic Typography**, and **Infographic** videos that sync tightly with voiceover audio and cue timestamps, and render identically frame-by-frame.
+Turn a brief into a **finished, verified video**, not just a plausible script. Every project is isolated under `projects/<slug>/`, every visible value is a pure function of time, and no video is delivered without a frame-anchored review loop.
 
-## Mode Selection
+## 1. Route first (artifact + mode)
 
-Determine the visual mode from the user's prompt (or ask if ambiguous):
-- **`3d`**: Multi-object Three.js scenes, studio PMREM lighting, PBR materials, exploded views -> follow `references/high-craft-threejs-patterns.md` and `references/cinematic-script-guide.md`.
-- **`2d-motion` / `infographic`**: Kinetic typography, Vox-style explainers, SVG path tracing, animated charts, UI/code demos, 2.5D parallax -> follow `references/2d-motion-patterns.md` and `references/2d-motion-script-guide.md`.
-- **`mixed`**: 3D hero scenes combined with 2D kinetic typography, animated charts, or UI callouts.
+Ask only when the answer changes the implementation. Default to the existing project's engine; do not silently migrate.
 
-Use the local source examples under `examples/` as starting code, not as external links to fetch. When writing Three.js or HyperFrames code, inspect the pinned local vendor snapshot under `vendor/` first; it contains the browser Three.js runtime, selected addons, the HyperFrames runtime, and relevant source/docs for offline reference. Respect the exact subset and version recorded in each vendor README; do not assume omitted addons, CLI packages, or assets are present. Copy/adapt the source into the user's project and keep all required project code/assets local unless the user explicitly approves an external asset source. Do not copy the example's visual style as a universal preset.
+| Artifact / intent | Mode | Read next |
+|---|---|---|
+| Editable HTML/JS 3D scene, product reveal, exploded view | `3d` | `references/high-craft-threejs-patterns.md`, `references/threejs-modern-patterns.md`, `references/3d-scene-choreography.md`, `references/visual-contract-and-validation.md` |
+| WebGPU / shader / particle / compute-heavy scene | `webgpu` | `references/threejs-modern-patterns.md`, `references/deterministic-rendering.md` |
+| 2D explainer, infographic, kinetic type, chart, diagram | `2d-motion` / `infographic` | `references/2d-motion-patterns.md`, `references/2d-motion-script-guide.md`, `references/art-direction-and-motion-spec.md` |
+| Math, physics, graphs, equations | `manim` | `references/manim-mode.md` (ManimCE only by default) |
+| Reusable `.glb` / PBR asset authored in Blender | `blender-assets` | `references/blender-asset-pipeline.md` (optional external tool) |
+| Existing footage cut by transcript, Reels/Shorts | `edit` | `references/audio-and-captions.md`, `references/style-recipes.md` |
+| Named look (low-poly, voxel, 3D cartoon, map, line art, stick figure, Kurzgesagt-style flat vector) | any | `references/style-recipes.md` |
+| Mixed 3D hero + 2D type/charts | `mixed` | combine the relevant rows |
 
-## Step 0: Pre-Flight Script Quality Gate (Mandatory)
+The ~3-second rule is a **pacing diagnostic**, never a cut quota. Deliberate holds, one-shots and no-cut films are valid.
 
-Before writing storyboard JSON or video code, evaluate the user's visual description / shooting script against `references/cinematic-scene-writing-playbook.md` and the matching guide (`references/cinematic-script-guide.md` for 3D, or `references/2d-motion-script-guide.md` for 2D/Motion Graphics):
-1. **Check Pacing:** Treat roughly 3 seconds as a diagnostic prompt, not a cut/animation quota. Are long static/orbiting sections intentionally composed and still serving the story, or do they lose attention without adding information? Do not reject a deliberate hold, one-shot or slow reveal just because it exceeds a fixed duration.
-2. **Check Medium Fit:**
-   - For **3D**: Does it rely on live-action human facial acting (e.g., "raises eyebrow", "smirks") instead of 3D objects, camera grammar, lighting, and visual metaphors?
-   - For **2D / Motion Graphics**: Does it dump static paragraphs on screen without staging ("one focal idea per beat"), stagger offsets, spring/easing physics, highlighter sweeps, or data/icon metaphors?
-3. **Check Visual Specs:** Does each shot specify the intended subject/action, shot size, camera angle and position, composition hierarchy, lens/perspective when useful, lighting source/direction/quality, shadow/contrast, movement and transition? Use the playbook as a decision guide, not a mandatory checklist of techniques.
-4. **Create an Art-Direction Card:** State the visual thesis, genre/material language, palette with reasons, typography roles, a brief-specific motif, motion language and clichés to avoid unless justified. For an open brief, propose 2–3 genuinely distinct directions instead of defaulting to purple/neon gradients, glow, floating glass UI or a familiar “tech” preset. See `references/design-quality-guide.md`.
-5. **For 3D, audit scene and camera choreography:** Explain the role of object groups and how they interact over time. Use more objects where they add mechanism, setting, scale or cause/effect; never impose an arbitrary object count. Assign a reason to each camera move. Do not use a continuous orbit as a substitute for shot design. Read `references/3d-scene-choreography.md`.
+## 2. Isolate the project before writing anything
 
-**If the user's visual description is weak, overly static, or poorly suited to 2D/3D motion:**
-- **Tell the user candidly and directly** why the script will produce a boring or flat video.
-- **Share the relevant rules from `references/cinematic-scene-writing-playbook.md` and the matching 3D or 2D guide** along with **concrete rewrite proposals** (story-led beats, visual metaphors, framing, light/shadow, easing/staging, match cuts), without forcing a fixed beat length.
-- **Ask the user to revise or approve the proposed shotlist** before proceeding to code generation (unless they explicitly instruct you to proceed immediately with your best judgment).
+Run `python3 <skill-dir>/scripts/new_project.py <slug> --mode <mode> --root <workspace>` once (all script paths below are relative to the skill directory unless stated). Never put `index.html`, scene files or raw media at the workspace root. This creates `projects/<slug>/` with `project.json`, `BRIEF.md`, `art-direction.md`, `scene-plan.json`, `cues.json`, `src/`, `assets/{voice,music,sfx,models,textures,fonts,images}/`, `frames/`, `review/`, `renders/`, `cache/`, `attribution.md`, `VERIFY.md` and a local `.gitignore`. See `references/project-layout.md`.
 
-## Core Retention & Pacing Rules
+- <slug>: lowercase kebab-case. The script refuses to overwrite an existing project.
+- All voice, TTS metadata, 3D models, textures, fonts, reference media and generated intermediates stay inside that one folder. Deleting a project = deleting that folder; `python3 scripts/clean_project.py <slug> --cache-only` keeps sources but reclaims the big space.
+- Copy/adapt code from `examples/` and the pinned `vendor/` snapshot into `projects/<slug>/src/`. Do not assume omitted addons, CLI packages or assets exist; do not fetch external assets without explicit approval. Record every external asset in `attribution.md`.
 
-1. **Meaningful Progression:** Check for purposeful visual development roughly every **3.0 seconds** when the story needs it. This is a pacing diagnostic, not a mandate to cut, zoom, orbit or animate something at fixed intervals; deliberate holds and one-shot scenes are valid.
-2. **Audio Sync & Clean Frame (No Dialogue-Subtitle Layer):**
-   - Use `srt_to_cues.py` to extract `cues.json` as the **beat-sync timeline** for motion and cuts.
-   - Never turn source SRT/voiceover dialogue into an on-screen subtitle layer by default. Treat SRT as timing/reference input only; add burned-in dialogue captions only when the user explicitly requests them. Designed titles, short labels, diagrams and kinetic callouts are separate visual elements, not transcript subtitles.
-   - Render at **24 fps or 30 fps** with exact frame-index timing (`t = frameIndex / fps`). Avoid `ffmpeg concat -c:v copy` across low-FPS segments; render continuously or re-encode cleanly to prevent audio/video drift.
+## 3. Pre-flight quality gate (mandatory, before plan or code)
 
-## Steps
+1. Read `references/cinematic-scene-writing-playbook.md` plus the mode guide(s) above.
+2. Check **medium fit**: 3D should use objects, camera grammar, light and metaphor — not live-action facial acting. 2D should stage one focal idea per beat — not static paragraphs.
+3. Write an **art-direction card** using `references/art-direction-and-motion-spec.md`: visual thesis, material language, palette with reasons, typography roles, one motif, motion language, and a named ban list. State 2–3 genuinely distinct directions for an open brief; never default to purple/neon/glass/tech or to arbitrary objects + orbit.
+4. Write a numeric **motion spec** from `references/motion-presets.md`: one easing family, base timing unit, stagger rhythm, two motion layers max, one hero per frame, hold discipline. If the brief supplies a brand, run brand intake into `art-direction.md` and treat it as the source of truth.
+5. Apply the **anti-slop bans** in `references/art-direction-and-motion-spec.md`. Page chrome/HUD and invented proof have no exception. Other defaults are allowed only as a named, justified decision.
+6. If the brief is weak or flat, say so directly, share the relevant rules with concrete rewrite proposals, and ask for approval before coding — unless the user said to proceed with best judgment.
 
-1. Run **Step 0 (Pre-Flight Script Quality Gate)** on the user's brief/script.
-2. If an SRT file is provided, parse it with `python3 scripts/srt_to_cues.py <subtitles.srt> cues.json` to extract exact cue timestamps and total video duration.
-3. Plan the storyboard as JSON matching `references/scene-plan.schema.json`, aligning meaningful visual beats to `cues.json`. Write each scene with the decision logic in `references/cinematic-scene-writing-playbook.md`: what the image communicates, what changes, where the camera is, how the frame is composed, and how light/shadow support the idea. Choose shot and hold durations from the content; the roughly 3-second pacing diagnostic is not a mandatory cut/animation interval. Keep each plan within `durationSeconds` (max 120s per plan; split into linked sub-compositions if longer).
-4. Validate the storyboard before writing code by running `python3 scripts/validate_plan.py <plan.json>`.
-5. If voiceover audio is provided, place it in `assets/` and wire `<audio src="./assets/..." data-start="0" data-duration="...">` inside the HyperFrames root composition.
-6. Build deterministic visuals using `references/high-craft-threejs-patterns.md` and `references/3d-scene-choreography.md` (for 3D), and/or `references/2d-motion-patterns.md` and `references/design-quality-guide.md` (for 2D/Infographics). Start from source in `examples/` and adapt it directly; do not make the user fetch an external starter.
-7. Implement a single pure `poseAt(timeSeconds)` function that computes every 3D transform, 2D spring/easing curve, SVG `stroke-dashoffset`, chart value, and kinetic callout directly from `timeSeconds`. Keep the local renderer hook `window.renderAt(timeSeconds)`; when using HyperFrames, bridge the official `hf-seek` event's `event.detail.time` to that same function. Do not call a remote library from the composition.
-8. Verify JavaScript syntax (`node --check`), check that all DOM selectors exist in `index.html`, then render with the local example runner where its dependencies are already installed. The vendored Three.js package needs no network download. Do not use `npx hyperframes` as an offline fallback: this repo includes the HyperFrames runtime and selected source/docs, not the full CLI/engine dependency tree. If the HyperFrames CLI is already installed, run its check/snapshot commands; otherwise use the local renderer at 24–30 fps or package the complete project as a `.zip` archive.
+## 4. Inputs and plan
+
+1. SRT -> `python3 scripts/srt_to_cues.py <file.srt> projects/<slug>/cues.json`. SRT is a **timing input**; never burn dialogue into subtitles unless explicitly requested.
+2. Voice/TTS -> `assets/voice/`, with measured line durations in `assets/voice/lines.json`. Music/SFX -> their own folders; see `references/audio-and-captions.md`.
+3. Music -> `python3 scripts/beat_grid.py --bpm <BPM> --fps <FPS> --duration <SECONDS>` for cumulative-rounded beat frames; use the same array for cuts and captions.
+4. Write `scene-plan.json` to `references/scene-plan.schema.json` and validate: `python3 scripts/validate_plan.py projects/<slug>/scene-plan.json`. Keep plans <=120s; split longer films into linked scenes.
+5. For Manim, one `Scene` class per clip; for Blender, export one primary `.glb` into `assets/models/` with attribution before scene assembly.
+
+## 5. Build deterministically
+
+- One pure `poseAt(timeSeconds)` / `renderAt(timeSeconds)` (or `render(t)`, `useCurrentFrame()`) owns every transform, spring, SVG dashoffset, chart value and callout. Keep `window.renderAt(t)` and bridge HyperFrames `hf-seek` `event.detail.time` to it.
+- Start from `templates/seek-harness.js` + the local examples. `?t=N` renders **one** frame, sets `window.__ready = true`, and does not run the animation loop. See `references/deterministic-rendering.md`.
+- Banned inside a composition: `requestAnimationFrame`, `Date.now()`, `performance.now()`, `Math.random()`, `setTimeout`, runtime `fetch`, CSS `transition`/`@keyframes` timers. Use seeded PRNG, index-derived variation, fixed/clamped dt, preloaded local fonts/audio, and frozen exposure/adaptation.
+- Three.js specifics: one tone-map owner; bloom only above non-emissive whites; correct composer order; `await renderer.init()` for WebGPU; `toVar()/select()/assign()` in TSL. See `references/threejs-modern-patterns.md`.
+- Manim specifics: `from manim import *`, `python -m manim render`, `renderer=cairo`, raw `MathTex` with `{{ }}`, measured TTS durations driving `run_time`. See `references/manim-mode.md`.
+
+## 6. Frame-anchored verification (hard gate)
+
+"Render succeeded" is not approval. Run `python3 scripts/verify_video.py projects/<slug> --frames 0,mid,end --contact-sheet --probe` and **actually inspect** the sheet.
+
+1. Seek/freeze start, middle, end, one frame inside every hold, both sides of each cut, and mid-stroke for draw-on animation. Same `t` must produce identical pixels on a second run.
+2. Treat page errors, console errors and shader compile errors as hard failures; require a readiness flag.
+3. Inspect for black/blank frame 0, clipped glyphs, font swap, banding, z-fighting, floating or clipping 3D assets, glow veil, flat 8x8 texture, drift at seams, loop mismatch, and wrong on-screen numbers. Fix P0 first, re-render only the changed range.
+4. Probe the encoded file with `--probe`: WxH, fps, codec, duration, color metadata. Audio is **measured, not heard**; report that explicitly.
+5. Record evidence in `review/` and fill `VERIFY.md`: commands, versions, seed, inspected frames, P0/P1 notes, unresolved limits. Never claim that a lint pass proves visual quality.
+6. For 3D, add the checks in `references/visual-contract-and-validation.md`: VisualContract invariants, per-layer isolation, single-sided clay, ~0.3px flicker sweep, seed extremes, full-quality parity.
+
+## 7. Deliver and clean
+
+1. Final MP4 in `renders/`; keep the editable project in `src/`. Archive superseded renders into `renders/archives/` instead of overwriting.
+2. Delete disposable QC frames and `cache/` only inside the project: `python3 scripts/clean_project.py <slug> --cache-only --dry-run` first, then without `--dry-run`. Never delete `.hyperframes/` history or raw source media.
+3. Run `python3 scripts/check_project.py projects/<slug>` before delivery: manifest, referenced assets, attribution, plan validity, and disk usage.
+4. Keep frame 0 meaningful, the frame clean (no watermark, chapter number, progress bar or player UI), and SRT dialogue unburned by default.
 
 ## Gotchas
 
-- Never use `requestAnimationFrame`, `Date.now()`, `performance.now()`, `Math.random()`, or CSS `transition` / `@keyframes` timers inside a HyperFrames composition, because random-access frame seeking will break determinism.
-- Always preload or procedurally generate all textures, fonts, and audio metadata before resolving `window.__hf.buildReady`.
-- Keep `renderer.setPixelRatio(1)` and exact canvas dimensions (`1920x1080` or `1280x720`) so frame capture matches the composition container.
-- **Share the relevant rules from `references/cinematic-script-guide.md` or `references/2d-motion-script-guide.md`** along with **concrete rewrite proposals** (story-led beats, visual metaphors, easing/staging, match cuts); do not force a fixed beat length.
-6. **Keep the frame clean:** Treat the frame as the artwork, not a player or portfolio page. Do not add creator branding/watermarks, decorative title cards, chapter/shot numbers, page marks, progress bars, scrubbers or other interface chrome unless the brief explicitly needs them. Begin with the scene itself; retain only text that carries story or information.
+- `srt_to_cues.py` gives timestamps, not captions. `showCaptions` defaults to `false`.
+- Avoid `ffmpeg concat -c:v copy` across low-FPS segments; re-encode to prevent drift.
+- Render at 24/30 fps with exact `frameIndex / fps`; `setPixelRatio(1)` and exact canvas dimensions.
+- No external CDN at render time. Fonts, models, textures and audio must be local under `assets/`.
+- Tools that need paid credits, API keys, GUI apps or >20min unattended runs are optional and require user confirmation; see `references/sources-and-attribution.md`.

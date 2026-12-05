@@ -1,0 +1,22 @@
+{
+  "title": "{{SLUG}}",
+  "durationSeconds": {{DURATION}},
+  "fps": {{FPS}},
+  "width": {{WIDTH}},
+  "height": {{HEIGHT}},
+  "seed": {{SEED}},
+  "showCaptions": false,
+  "shots": [
+    {
+      "id": "intro",
+      "startSeconds": 0,
+      "durationSeconds": {{DURATION}},
+      "visualBrief": "TODO: what the image communicates, what changes, and why this framing serves the story.",
+      "beats": [
+        { "atSeconds": 0, "action": "TODO: visible action" }
+      ],
+      "camera": { "move": "static", "intensity": 0 },
+      "overlays": []
+    }
+  ]
+}
